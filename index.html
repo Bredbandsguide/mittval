@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bredbandsguiden – Sammanfogad (utan ändringar i apparna)</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --fg:#0f172a;
+      --accent:#2563eb;
+      --muted:#e5e7eb;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+    .shell{max-width:1200px;margin:0 auto;padding:16px 20px 32px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    h1{font-size:20px;margin:0}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab-btn{
+      appearance:none;border:1px solid var(--muted);background:white;color:var(--fg);
+      padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600;
+    }
+    .tab-btn[aria-selected="true"]{
+      border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15);color:var(--accent)
+    }
+    .actions{display:flex;gap:8px;align-items:center}
+    .primary{
+      background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:12px;
+      cursor:pointer;font-weight:700
+    }
+    .frame-wrap{position:relative;border:1px solid var(--muted);border-radius:14px;overflow:hidden;background:white}
+    iframe{width:100%;height:75vh;border:0;display:none}
+    iframe.active{display:block}
+    .note{font-size:14px;color:#4b5563;margin:8px 4px 0}
+    @media (max-width:800px){ iframe{height:80vh} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>Bredbandsguiden – Sammanfogad vy</h1>
+      <div class="actions">
+        <button id="prevBtn" class="tab-btn" type="button" title="Till föregående steg">← Föregående</button>
+        <button id="nextBtn" class="primary" type="button" title="Till nästa steg">Nästa →</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sammanfogade appar">
+      <button class="tab-btn" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">1) Val & hastighet</button>
+      <button class="tab-btn" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2">2) Företag & erbjudanden</button>
+    </nav>
+
+    <div class="frame-wrap">
+      <!-- Panel 1: original app (bredbandsguidetest) -->
+      <iframe
+        id="panel-1"
+        title="Val & hastighet (oförändrad app)"
+        role="tabpanel"
+        src="https://bredbandsguide.github.io/bredbandsguidetest/"
+        class="active"
+      ></iframe>
+
+      <!-- Panel 2: original app (company) -->
+      <iframe
+        id="panel-2"
+        title="Företag & erbjudanden (oförändrad app)"
+        role="tabpanel"
+        src="https://bredbandsguide.github.io/company/"
+      ></iframe>
+    </div>
+
+    <p class="note">
+      Denna fil lägger bara två befintliga sidor sida‑vid‑sida i samma vy (med flikar).
+      Appar och redigeringslägen körs oförändrade inuti varje ruta.
+    </p>
+  </div>
+
+  <script>
+    const tabs = [document.getElementById('tab-1'), document.getElementById('tab-2')];
+    const panels = [document.getElementById('panel-1'), document.getElementById('panel-2')];
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+
+    function show(index){
+      tabs.forEach((t,i)=>t.setAttribute('aria-selected', String(i===index)));
+      panels.forEach((p,i)=>p.classList.toggle('active', i===index));
+      // Button visibility tweaks
+      prevBtn.style.visibility = index===0 ? 'hidden' : 'visible';
+      nextBtn.textContent = index===0 ? 'Nästa →' : 'Klart';
+      nextBtn.dataset.step = String(index);
+    }
+
+    tabs[0].addEventListener('click',()=>show(0));
+    tabs[1].addEventListener('click',()=>show(1));
+
+    nextBtn.addEventListener('click',()=>{
+      const step = Number(nextBtn.dataset.step || 0);
+      if(step===0){ show(1); } else {
+        // optional end pulse
+        nextBtn.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:300});
+      }
+    });
+    prevBtn.addEventListener('click',()=>show(0));
+
+    // init
+    show(0);
+  </script>
+</body>
+</html>
